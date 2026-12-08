@@ -1,68 +1,139 @@
 # MediSlot – Clinic Appointment Booking System (ITUE301 Set B)
 
-Stack: React (Vite) + Express.js + MongoDB (Mongoose) · jsonwebtoken, bcrypt, node-cache, Node.js EventEmitter
+**Technology Stack:** React (Vite), Express.js, MongoDB (Mongoose), JWT, bcrypt, node-cache, Node.js EventEmitter
 
-Roll No: 24IT037  
-Batch: B1  
-Name: Riya Kalariya
+| Student Details | Information |
+|---|---|
+| Roll Number | 24IT037 |
+| Batch | B1 |
+| Name | Riya Kalariya |
+| Exam | ITUE301 – Advanced Web Development Frameworks |
+| Project | MediSlot – Clinic Appointment Booking System |
 
-## Folder structure
+## 1. Project Overview
+
+MediSlot is a clinic appointment booking system that allows patients to register, log in, book appointments, view their appointments and cancel bookings. Doctors can manage their availability and update appointment statuses.
+
+The application uses React for the frontend, Express.js for the backend and MongoDB with Mongoose for database management.
+
+## 2. Folder Structure
+
 ```text
-/backend   Express API (server.js, models, controllers, routes, middleware, events, listeners, cache)
-/frontend  React + Vite app (pages, components, context)
+MediSlot/
+├── backend/
+│   ├── models/
+│   ├── controllers/
+│   ├── routes/
+│   ├── middleware/
+│   ├── events/
+│   ├── listeners/
+│   ├── cache/
+│   ├── server.js
+│   └── package.json
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   └── context/
+│   ├── package.json
+│   └── vite.config.js
+│
+├── .gitignore
+└── README.md
 ```
 
-## MongoDB setup
-1. Install MongoDB locally (or create a free Atlas cluster) and copy the connection string.
-2. `cd backend && cp .env.example .env` and set `MONGO_URI`, `JWT_SECRET`, `PORT`.
-3. Seed data: `npm run seed` (creates 4 doctors, one with `isAvailable:false`, and a doctor login `doctor@medislot.com` / `Doctor@123` with `role: 'doctor'`).
+## 3. MongoDB Setup
 
-## Run – Backend
-```bash
+1. Install MongoDB locally and connect using MongoDB Compass, or create a MongoDB Atlas cluster.
+2. Open the backend folder.
+3. Copy `.env.example` to `.env`.
+4. Configure the following environment variables:
+
+```env
+MONGO_URI=mongodb://127.0.0.1:27017/medislot
+JWT_SECRET=your_secret_key
+PORT=5000
+```
+
+5. Install backend dependencies and seed the database.
+
+The seed script creates four doctors, including one unavailable doctor, and a doctor login account.
+
+**Doctor Login:**
+- Email: `doctor@medislot.com`
+- Password: `Doctor@123`
+
+## 4. How to Run the Application
+
+### Backend
+
+Open a terminal in VS Code:
+
+```powershell
 cd backend
 npm install
 npm run seed
 npm start
 ```
-Backend URL: `http://localhost:5000`
 
-## Run – Frontend
-```bash
+Backend runs at: `http://localhost:5000`
+
+### Frontend
+
+Open another terminal:
+
+```powershell
 cd frontend
 npm install
-cp .env.example .env
+copy .env.example .env
 npm run dev
 ```
-Frontend URL: `http://localhost:5173`
 
-## API endpoints (/api/v1)
+Frontend runs at: `http://localhost:5173`
 
-| Method | Endpoint | Access |
-|---|---|---|
-| POST | /auth/register | Public (role always patient) |
-| POST | /auth/login | Public (JWT id+role, 1h) |
-| GET | /doctors | Public (cached 60s, X-Cache header) |
-| PATCH | /doctors/:id | Doctor (toggle isAvailable, clears cache) |
-| POST | /appointments | Patient |
-| GET | /appointments/my | Patient |
-| PATCH | /appointments/:id/cancel | Owner only |
-| PATCH | /appointments/:id/status | Doctor |
+**Note:** Configure `VITE_API_URL=http://localhost:5000` in the frontend `.env` file.
 
-## Richardson Maturity Model
+## 5. API Endpoints
 
-**Level 2.** The API uses resources (nouns like `/doctors`, `/appointments`) with the proper HTTP verbs and status codes (GET/POST/PATCH, 200/201/400/401/403/404/409). It does not provide hypermedia links (HATEOAS), so it does not reach Level 3.
+Base URL: `/api/v1`
 
-## Task 2 – Bundle size (npm run build)
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| POST | `/auth/register` | Public | Register patient |
+| POST | `/auth/login` | Public | Login and generate JWT |
+| GET | `/doctors` | Public | Get doctor list |
+| PATCH | `/doctors/:id` | Doctor | Update doctor availability |
+| POST | `/appointments` | Patient | Book appointment |
+| GET | `/appointments/my` | Patient | Get patient appointments |
+| PATCH | `/appointments/:id/cancel` | Owner only | Cancel appointment |
+| PATCH | `/appointments/:id/status` | Doctor | Update appointment status |
 
-| Build | Main JS bundle size |
+## 6. Richardson Maturity Model
+
+**Level 2 – HTTP Verbs and Resources.**
+
+The API uses resource-based URLs such as `/doctors` and `/appointments` with appropriate HTTP methods like GET, POST and PATCH. It uses HTTP status codes for responses but does not implement HATEOAS, so it does not reach Level 3.
+
+## 7. Task 2 – Bundle Size and Lazy Loading
+
+The production build was tested using `npm run build` before and after implementing lazy loading for DoctorPanel.
+
+| Build | Main JavaScript Bundle |
 |---|---:|
-| Before lazy loading (static import of DoctorPanel) | 178.76 kB |
+| Before lazy loading (static import) | 178.76 kB |
 | After lazy loading (React.lazy + Suspense) | 179.32 kB |
-| Separate DoctorPanel chunk after lazy loading | 0.59 kB |
+| Separate DoctorPanel chunk | 0.59 kB |
 
-DoctorPanel is loaded as a separate JavaScript chunk when the doctor route is accessed. The main bundle is slightly larger due to code-splitting overhead, while the DoctorPanel code is separated from the main bundle.
+**Observation:**
 
-## Task 5(b) – Cache response times (GET /api/v1/doctors)
+React.lazy() and Suspense were used to load DoctorPanel separately. The build generated a separate JavaScript chunk for DoctorPanel. Browser DevTools Network testing under Slow 3G confirmed that the separate chunk was loaded when the `/doctor` route was opened.
+
+## 8. Task 5(b) – Cache Response Time Measurement
+
+Endpoint tested: `GET /api/v1/doctors`
+
+The response times were recorded using Thunder Client.
 
 | Request | MISS (ms) | HIT (ms) |
 |---|---:|---:|
@@ -71,11 +142,22 @@ DoctorPanel is loaded as a separate JavaScript chunk when the doctor route is ac
 | 3 | 5 | 9 |
 | **Average** | **6.00** | **8.67** |
 
-**Interpretation:** In this test, the measured MISS average was 6.00 ms and the HIT average was 8.67 ms. The HIT requests were not faster in these particular measurements. Small timing differences can occur due to network, system load and measurement variation. More repeated tests may provide a more reliable comparison.
+**Interpretation:**
 
-## Task 5(d) – Scaling analysis (3 instances behind a load balancer)
+The measured average response time was 6.00 ms for MISS requests and 8.67 ms for HIT requests. In this particular test, HIT requests were not faster than MISS requests. Small differences may occur due to system load and measurement variation. Additional repeated tests can provide more reliable performance results.
 
-- **node-cache** lives in each process's memory, so each instance has its own copy: after a doctor toggles availability on instance A, instances B and C still serve stale data for up to 60 s. Replace it with a shared cache such as Redis (one key `doctors:all`, delete it centrally).
-- **In-process EventEmitter** events only exist inside the instance that handled the request; if that instance crashes the reminder is lost and nothing can be shared or retried. Replace it with a message queue / broker (Redis + BullMQ, RabbitMQ, Kafka) with separate worker processes.
-- **Slot-clash check** (`findOne` then `create`) is not atomic: two patients booking the same slot on different instances at the same moment can both pass the check. Add a unique (partial) index on `{doctorId, date, timeSlot}` for non-cancelled appointments, so the database rejects the second write (duplicate key -> 409), or use a transaction / distributed lock.
-- All three problems come from keeping state inside a single process. Stateless services keep state in shared systems (database, Redis, queue), so any instance can serve any request and instances can be added or removed freely.
+## 9. Task 5(d) – Scaling Analysis
+
+When MediSlot runs three backend instances behind a load balancer, the following issues may occur:
+
+- **In-memory cache:** Each instance maintains its own node-cache. Updating doctor availability on one instance may leave stale data on other instances. A shared cache such as Redis can solve this issue.
+- **EventEmitter:** Events are limited to the process in which they are emitted. A message broker such as RabbitMQ, Kafka or Redis with BullMQ can provide reliable background processing.
+- **Slot-clash check:** A separate database check followed by insertion is not atomic. Two instances may accept the same slot simultaneously. A unique partial database index or transaction can prevent duplicate bookings.
+- **Stateless design:** Shared systems such as MongoDB, Redis and message queues allow multiple instances to work consistently without depending on individual process memory.
+
+## 10. Conclusion
+
+MediSlot provides a clinic appointment booking platform with patient and doctor functionality. It implements REST APIs, JWT authentication, MongoDB data management, appointment validation, caching and event-driven background processing.
+
+Lazy loading improves route-level code splitting, while caching and asynchronous reminders demonstrate scalable web application concepts.
+
