@@ -2,7 +2,9 @@
 
 Stack: React (Vite) + Express.js + MongoDB (Mongoose) · jsonwebtoken, bcrypt, node-cache, Node.js EventEmitter
 
-Roll No: ______  Batch: ______  Name: ______
+Roll No: 24IT037  
+Batch: B1  
+Name: Riya Kalariya
 
 ## Folder structure
 ```
