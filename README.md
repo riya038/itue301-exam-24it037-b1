@@ -8,7 +8,7 @@
 | Batch | B1 |
 | Name | Riya Kalariya |
 | Exam | ITUE301 – Advanced Web Development Frameworks |
-| Project | MediSlot – Clinic Appointment Booking System |
+| SET B | MediSlot – Clinic Appointment Booking System |
 
 ## 1. Project Overview
 
